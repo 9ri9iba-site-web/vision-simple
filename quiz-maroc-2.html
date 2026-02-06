@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Scolaire Maroc – Tous Niveaux</title>
+<style>
+/* 🌈 Style général */
+body {
+  font-family: 'Poppins', Arial, sans-serif;
+  background: linear-gradient(135deg, #6a11cb, #2575fc);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+}
+
+/* 🃏 Carte quiz */
+.container {
+  width: 100%;
+  max-width: 650px;
+  padding: 15px;
+}
+
+.card {
+  background: #fff;
+  border-radius: 15px;
+  padding: 30px;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+  text-align: center;
+  animation: fadeIn 0.8s ease-in-out;
+}
+
+h1 {
+  color: #2575fc;
+  margin-bottom: 25px;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin: 15px 0 5px 0;
+  text-align: left;
+}
+
+select {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  margin-bottom: 15px;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  background: #2575fc;
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+button:hover {
+  background: #6a11cb;
+}
+
+.question {
+  margin-top: 15px;
+  text-align: left;
+  padding: 10px;
+  border-left: 4px solid #2575fc;
+  background: #f7f9ff;
+  border-radius: 5px;
+}
+
+.question p {
+  margin: 0 0 5px 0;
+}
+
+#resultat {
+  margin-top: 20px;
+  font-weight: bold;
+  font-size: 20px;
+  color: #2575fc;
+}
+
+@keyframes fadeIn {
+  0% {opacity: 0; transform: translateY(-20px);}
+  100% {opacity: 1; transform: translateY(0);}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="card">
+    <h1>📘 Quiz Scolaire – Maroc</h1>
+
+    <label>Niveau</label>
+    <select id="niveau">
+      <option value="">-- Choisir le niveau --</option>
+      <option value="primaire">Primaire</option>
+      <option value="college">Collège</option>
+      <option value="lycee">Lycée</option>
+    </select>
+
+    <label>Classe</label>
+    <select id="classe" disabled>
+      <option>Choisir le niveau d'abord</option>
+    </select>
+
+    <label>Matière</label>
+    <select id="matiere" disabled>
+      <option>Choisir la classe d'abord</option>
+    </select>
+
+    <div id="quiz"></div>
+    <button id="submit" disabled>Soumettre</button>
+    <div id="resultat"></div>
+  </div>
+</div>
+
+<script>
+// 🔹 Données quiz marocains
+const data = {
+  primaire: {
+    classes: ["CP","CE1","CE2","CM1","CM2"],
+    matieres: ["Français","Arabe","Mathématiques","Histoire-Géographie","Éducation islamique","EPS","Anglais"],
+    quiz: [
+      {q:"2 + 2 = ?", o:["3","4","5"], r:1},
+      {q:"La lettre A est ?", o:["Voyelle","Consonne"], r:0},
+      {q:"Synonyme de 'rapide' ?", o:["lent","vite","lentement"], r:1},
+      {q:"Capitale du Maroc ?", o:["Casablanca","Rabat","Marrakech"], r:1},
+      {q:"الولد ___ في المدرسة", o:["يلعب","يلعبون","لعب"], r:2}
+    ]
+  },
+  college: {
+    classes: ["1AC","2AC","3AC"],
+    matieres: ["Français","Arabe","Mathématiques","SVT","Physique-Chimie","Anglais","Histoire-Géographie","Technologie"],
+    quiz: [
+      {q:"5 × 6 = ?", o:["30","20","25"], r:0},
+      {q:"Capitale du Maroc ?", o:["Rabat","Fès","Meknès"], r:0},
+      {q:"Résoudre : 2x + 3 = 11", o:["x=3","x=4","x=5"], r:1},
+      {q:"Le sang circule dans ?", o:["Le cœur","Les poumons","L’estomac"], r:0},
+      {q:"L’eau bout à ?", o:["90°C","100°C","110°C"], r:1},
+      {q:"Choisir le pluriel : 'Livre'", o:["Livres","Livre","Livi"], r:0},
+      {q:"الجواب الصحيح: الشمس ___ في السماء", o:["تشرق","تغرب","تشرقون"], r:0}
+    ]
+  },
+  lycee: {
+    classes: ["Tronc commun","1ère Bac","2ème Bac"],
+    matieres: ["Mathématiques","Physique-Chimie","SVT","Français","Arabe","Anglais","Histoire-Géographie"],
+    quiz: [
+      {q:"Dérivée de f(x)=x² ?", o:["x","2x","x²"], r:1},
+      {q:"√81 = ?", o:["7","8","9"], r:2},
+      {q:"H2O est ?", o:["Eau","Oxygène","Hydrogène"], r:0},
+      {q:"Synonyme de 'rapide' ?", o:["lent","vif","calme"], r:1},
+      {q:"Choisir le pluriel : 'Cheval'", o:["Chevals","Chevaux","Chevauxs"], r:1},
+      {q:"Capitale du Maroc ?", o:["Rabat","Casablanca","Fès"], r:0},
+      {q:"الجواب الصحيح: الكتاب ___ على الطاولة", o:["وضع","وضعوا","وضعت"], r:0}
+    ]
+  }
+};
+
+// 🔹 Sélecteurs
+const niveau = document.getElementById("niveau");
+const classe = document.getElementById("classe");
+const matiere = document.getElementById("matiere");
+const quiz = document.getElementById("quiz");
+const submit = document.getElementById("submit");
+const resultat = document.getElementById("resultat");
+
+// 🔹 Niveau → Classe
+niveau.addEventListener("change", ()=>{
+  const n = niveau.value;
+  classe.innerHTML = "<option value=''>-- Choisir la classe --</option>";
+  matiere.innerHTML = "<option>Choisir la classe d'abord</option>";
+  quiz.innerHTML = "";
+  resultat.innerText = "";
+  submit.disabled = true;
+
+  if(!n){
+    classe.disabled = true;
+    return;
+  }
+
+  classe.disabled = false;
+  data[n].classes.forEach(c=>{
+    classe.innerHTML += `<option value="${c}">${c}</option>`;
+  });
+});
+
+// 🔹 Classe → Matière
+classe.addEventListener("change", ()=>{
+  const n = niveau.value;
+  matiere.innerHTML = "<option value=''>-- Choisir la matière --</option>";
+  quiz.innerHTML = "";
+  resultat.innerText = "";
+  submit.disabled = true;
+
+  if(!classe.value){
+    matiere.disabled = true;
+    return;
+  }
+
+  matiere.disabled = false;
+  data[n].matieres.forEach(m=>{
+    matiere.innerHTML += `<option value="${m}">${m}</option>`;
+  });
+});
+
+// 🔹 Matière → Quiz
+matiere.addEventListener("change", ()=>{
+  quiz.innerHTML = "";
+  resultat.innerText = "";
+  submit.disabled = false;
+
+  const n = niveau.value;
+  data[n].quiz.forEach((x,i)=>{
+    quiz.innerHTML += `
+      <div class="question">
+        <p>${x.q}</p>
+        ${x.o.map((o,j)=>`
+          <label><input type="radio" name="q${i}" value="${j}"> ${o}</label><br>
+        `).join("")}
+      </div>
+    `;
+  });
+});
+
+// 🔹 Calcul score
+submit.addEventListener("click", ()=>{
+  let score = 0;
+  const n = niveau.value;
+  data[n].quiz.forEach((x,i)=>{
+    const r = document.querySelector(`input[name="q${i}"]:checked`);
+    if(r && Number(r.value) === x.r) score++;
+  });
+  const total = data[n].quiz.length;
+  // Note sur 20
+  const note = (score/total)*20;
+  resultat.innerText = `Votre note : ${score} / ${total} → ${note.toFixed(1)} / 20`;
+});
+</script>
+
+</body>
+</html>
+
